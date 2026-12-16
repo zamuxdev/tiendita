@@ -11,6 +11,22 @@ todo en la misma computadora.
 - **Caja**: fondo inicial, entradas y salidas de dinero, corte de caja con faltantes y sobrantes.
 - **Reportes**: lo vendido, la ganancia, ventas por día, lo más vendido y una lista para surtir.
 
+## Descargar
+
+**[Descargar tiendita.exe](https://github.com/zamuxdev/tiendita/releases/latest/download/tiendita.exe)** (Windows 10 y 11)
+
+1. Descarga el archivo y guárdalo donde quieras, por ejemplo en el Escritorio.
+2. Ábrelo con doble clic. No se instala nada.
+3. Si aparece "Windows protegió su PC", da clic en **Más información** y luego en
+   **Ejecutar de todas formas**. Sale porque el programa es gratuito y no tiene firma
+   digital de pago.
+
+**Actualizar:** descarga el nuevo `tiendita.exe` y reemplaza el anterior. Tus productos,
+ventas y cortes no se pierden, porque se guardan aparte (ver
+[Datos y respaldos](#datos-y-respaldos)). Por si acaso, haz un respaldo antes.
+
+Todas las versiones están en [Releases](https://github.com/zamuxdev/tiendita/releases).
+
 ## Atajos de teclado
 
 | Tecla | Acción |
@@ -24,7 +40,7 @@ todo en la misma computadora.
 
 ## Compilar
 
-Requisitos: Go 1.24 o superior y la herramienta de Wails v2:
+Requisitos: Go 1.26 o superior y la herramienta de Wails v2:
 
 ```sh
 go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
@@ -57,6 +73,21 @@ wails dev -tags webkit2_41    # la app de escritorio con recarga automática (Li
 
 `cmd/devweb` sirve la misma interfaz en un navegador normal, conectada al mismo código
 Go. Sirve para probar sin instalar las librerías gráficas. Es solo para desarrollo.
+
+## Publicar una versión nueva
+
+GitHub compila y publica el `.exe` solo (`.github/workflows/release.yml`) cuando se sube
+una etiqueta que empieza con `v`:
+
+```sh
+git push                      # subir los cambios
+git tag v1.0.1                # número de la versión nueva
+git push origin v1.0.1        # esto inicia la compilación
+```
+
+En unos minutos aparece en [Releases](https://github.com/zamuxdev/tiendita/releases) y el
+enlace de descarga ya entrega la versión nueva. El número de la etiqueta se guarda
+también en las propiedades del `.exe`.
 
 ## Cómo está hecho
 
