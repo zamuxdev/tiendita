@@ -1,0 +1,42 @@
+# Compila tiendita.exe y lo publica en GitHub Releases
+# cada vez que se sube una etiqueta como v1.0.0
+name: Publicar versión
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Pruebas
+        run: go test ./...
+
+      - name: Instalar Wails
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
+
+      - name: Poner la versión de la etiqueta en el .exe
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          jq --arg v "$VERSION" '.info.productVersion = $v' wails.json > wails.tmp.json
+          mv wails.tmp.json wails.json
+
+      - name: Compilar para Windows
+        run: wails build -platform windows/amd64 -trimpath -ldflags "-s -w"
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/bin/tiendita.exe
+          generate_release_notes: true
