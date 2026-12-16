@@ -1,0 +1,6 @@
+build/bin/
+frontend/wailsjs/
+.playwright-mcp/
+*.db
+*.db-wal
+*.db-shm

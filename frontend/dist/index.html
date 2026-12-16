@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiendita</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="marco">
+    <nav class="lateral" aria-label="Secciones">
+      <div class="marca" id="nombre-tienda">Mi tiendita</div>
+      <button class="nav" data-pantalla="vender"><span>Vender</span><kbd>F1</kbd></button>
+      <button class="nav" data-pantalla="productos"><span>Productos</span><span class="contador" id="contador-poca" hidden></span><kbd>F2</kbd></button>
+      <button class="nav" data-pantalla="caja"><span>Caja</span><kbd>F3</kbd></button>
+      <button class="nav" data-pantalla="reportes"><span>Reportes</span><kbd>F4</kbd></button>
+      <button class="nav" data-pantalla="ajustes"><span>Ajustes</span></button>
+      <div class="reloj" id="reloj"></div>
+    </nav>
+
+    <main>
+      <!-- VENDER -->
+      <section class="pantalla vender" id="p-vender" aria-label="Vender">
+        <div class="venta-principal">
+          <div class="buscador">
+            <label for="buscar" class="oculto">Producto</label>
+            <input id="buscar" autocomplete="off" spellcheck="false"
+                   placeholder="Escanea el código o escribe el nombre del producto"
+                   role="combobox" aria-controls="resultados" aria-expanded="false">
+            <ul id="resultados" class="resultados" role="listbox" hidden></ul>
+          </div>
+          <div class="ticket superficie">
+            <table class="tabla tabla-ticket">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th class="num">Precio</th>
+                  <th class="centro">Cantidad</th>
+                  <th class="num">Importe</th>
+                  <th><span class="oculto">Quitar</span></th>
+                </tr>
+              </thead>
+              <tbody id="lineas"></tbody>
+            </table>
+            <div class="vacio" id="ticket-vacio">
+              <p class="vacio-titulo">Escanea un producto o escribe su nombre para empezar.</p>
+              <p>Para varios iguales, escribe la cantidad y un asterisco antes del código: <strong>3*7501055300075</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="venta-lado">
+          <div class="rotulo">
+            <div class="rotulo-etiqueta">Total</div>
+            <div class="rotulo-monto" id="total">$0.00</div>
+            <div class="rotulo-detalle" id="num-articulos">Sin artículos</div>
+          </div>
+          <button class="btn btn-cobrar" id="btn-cobrar">Cobrar <kbd>F12</kbd></button>
+          <button class="btn" id="btn-varios">Artículo sin registrar <kbd>F8</kbd></button>
+          <button class="btn btn-sutil" id="btn-vaciar">Vaciar ticket</button>
+          <div class="ultima" id="ultima-venta" hidden></div>
+        </aside>
+      </section>
+
+      <!-- PRODUCTOS -->
+      <section class="pantalla" id="p-productos" aria-label="Productos" hidden>
+        <header class="encabezado">
+          <h1>Productos</h1>
+          <div class="herramientas">
+            <input type="search" id="buscar-productos" placeholder="Buscar por nombre o código" autocomplete="off">
+            <label class="casilla"><input type="checkbox" id="solo-poca"> Solo los que se están acabando</label>
+            <button class="btn btn-primario" id="btn-nuevo-producto">Nuevo producto</button>
+          </div>
+        </header>
+        <div class="superficie desplazable">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th class="num">Precio</th>
+                <th class="num">Costo</th>
+                <th class="num">Ganancia</th>
+                <th class="num">Existencia</th>
+                <th><span class="oculto">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="tabla-productos"></tbody>
+          </table>
+          <div class="vacio" id="productos-vacio" hidden></div>
+        </div>
+      </section>
+
+      <!-- CAJA -->
+      <section class="pantalla" id="p-caja" aria-label="Caja" hidden>
+        <header class="encabezado">
+          <div>
+            <h1>Caja</h1>
+            <p class="subtitulo" id="turno-desde"></p>
+          </div>
+          <div class="herramientas">
+            <button class="btn" id="btn-entrada">Meter dinero</button>
+            <button class="btn" id="btn-salida">Sacar dinero</button>
+            <button class="btn btn-primario" id="btn-corte">Hacer corte</button>
+          </div>
+        </header>
+        <div class="caja-grid">
+          <div class="columna">
+            <div class="superficie" id="cuenta"></div>
+            <div class="superficie">
+              <h2>Dinero que metiste o sacaste</h2>
+              <div id="movimientos"></div>
+            </div>
+          </div>
+          <div class="superficie">
+            <h2>Ventas de este turno</h2>
+            <div id="ventas-turno"></div>
+          </div>
+        </div>
+        <div class="superficie">
+          <h2>Cortes anteriores</h2>
+          <div id="cortes"></div>
+        </div>
+      </section>
+
+      <!-- REPORTES -->
+      <section class="pantalla" id="p-reportes" aria-label="Reportes" hidden>
+        <header class="encabezado">
+          <h1>Reportes</h1>
+          <div class="herramientas">
+            <div class="segmentado" role="group" aria-label="Periodo" id="rangos">
+              <button data-rango="hoy">Hoy</button>
+              <button data-rango="7">Últimos 7 días</button>
+              <button data-rango="mes">Este mes</button>
+              <button data-rango="mes-pasado">Mes pasado</button>
+            </div>
+            <label class="fecha">De <input type="date" id="desde"></label>
+            <label class="fecha">a <input type="date" id="hasta"></label>
+          </div>
+        </header>
+        <div class="superficie cifras" id="cifras"></div>
+        <p class="nota" id="nota-costo" hidden></p>
+        <div class="reportes-grid">
+          <div class="superficie">
+            <h2>Ventas por día</h2>
+            <div id="grafica" class="grafica"></div>
+          </div>
+          <div class="superficie">
+            <h2>Lo que más se vendió</h2>
+            <div id="mas-vendidos"></div>
+          </div>
+        </div>
+        <div class="superficie">
+          <div class="titulo-con-accion">
+            <h2>Por surtir</h2>
+            <button class="btn btn-chico" id="btn-imprimir-surtir">Imprimir lista</button>
+          </div>
+          <div id="por-surtir"></div>
+        </div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="pantalla" id="p-ajustes" aria-label="Ajustes" hidden>
+        <header class="encabezado"><h1>Ajustes</h1></header>
+        <div class="ajustes-grid">
+          <form class="superficie formulario" id="form-ajustes">
+            <h2>Datos del ticket</h2>
+            <label>Nombre de la tienda<input name="nombreTienda" maxlength="60"></label>
+            <label>Dirección<input name="direccion" maxlength="120"></label>
+            <label>Teléfono<input name="telefono" maxlength="30"></label>
+            <label>Mensaje al final del ticket<input name="mensajeTicket" maxlength="80"></label>
+            <div class="acciones"><button class="btn btn-primario" type="submit">Guardar datos</button></div>
+          </form>
+          <div class="superficie">
+            <h2>Respaldo</h2>
+            <p>Todo se guarda en esta computadora, en el archivo:</p>
+            <p><code id="ruta-datos"></code></p>
+            <p>Haz un respaldo cada semana y guárdalo en una USB. Si la computadora se descompone, con ese archivo recuperas tus productos, ventas y cortes.</p>
+            <div class="acciones"><button class="btn btn-primario" id="btn-respaldar">Hacer respaldo</button></div>
+            <h2 class="separado">Acerca de</h2>
+            <p>Tiendita 0.1. Gratis, funciona sin internet y tus datos nunca salen de esta computadora.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="capa-modal" class="capa-modal" hidden></div>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="avisos" class="avisos" aria-live="polite"></div>
+  <div id="impresion"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

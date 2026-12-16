@@ -1,0 +1,16 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Tiendita",
+  "outputfilename": "tiendita",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dir": "frontend",
+  "author": {
+    "name": "Tiendita"
+  },
+  "info": {
+    "productName": "Tiendita",
+    "productVersion": "0.1.0",
+    "comments": "Punto de venta gratuito para tienditas"
+  }
+}
