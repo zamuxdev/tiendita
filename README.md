@@ -85,7 +85,11 @@ Se puede usar otra ruta con la variable de entorno `TIENDITA_DB`.
 En **Ajustes → Hacer respaldo** se guarda una copia completa. Para restaurarla, cierra
 Tiendita y reemplaza `tiendita.db` por el archivo de respaldo (con el mismo nombre).
 
-## Licencia de la tipografía
+## Licencia
+
+El código de Tiendita está bajo la licencia MIT (ver `LICENSE`).
+
+### Tipografía
 
 La interfaz usa Barlow y Barlow Condensed (SIL Open Font License, ver
 `frontend/dist/fuentes/OFL.txt`).
