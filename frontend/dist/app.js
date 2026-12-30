@@ -1104,7 +1104,10 @@ pantallas.ajustes = {
   async mostrar() {
     const f = $('#form-ajustes');
     for (const [k, v] of Object.entries(estado.ajustes)) if (f.elements[k]) f.elements[k].value = v;
-    try { $('#ruta-datos').textContent = await api.RutaDatos(); } catch (e) { fallo(e); }
+    try {
+      $('#ruta-datos').textContent = await api.RutaDatos();
+      $('#ruta-respaldos').textContent = await api.RutaRespaldos();
+    } catch (e) { fallo(e); }
   },
 };
 
@@ -1130,6 +1133,25 @@ $('#btn-respaldar').onclick = async () => {
     const ruta = await api.Respaldar();
     if (ruta) avisar(`Respaldo guardado en ${ruta}`);
   } catch (e) { fallo(e); }
+};
+
+$('#btn-restaurar').onclick = async () => {
+  abrirModal({
+    titulo: 'Restaurar respaldo',
+    cuerpo: `<p>Se reemplazarán <strong>todos</strong> los productos, ventas y cortes actuales
+      por los del respaldo que elijas. Lo que tengas ahora se perderá.</p>
+      <p>¿Quieres continuar?</p>`,
+    acciones: `<button type="button" class="btn btn-sutil" data-cerrar>Cancelar</button>
+      <button type="submit" class="btn btn-primario">Sí, restaurar</button>`,
+    async alEnviar() {
+      const ruta = await api.Restaurar();
+      if (!ruta) { cerrarModal(); return; } // canceló el diálogo de archivo
+      localStorage.removeItem('tiendita.ticket'); // el ticket viejo ya no aplica
+      cerrarModal(false);
+      avisar('Datos restaurados');
+      setTimeout(() => window.location.reload(), 800);
+    },
+  });
 };
 
 function pintarNombreTienda() {

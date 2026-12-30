@@ -1,8 +1,8 @@
 # Tiendita
 
 Punto de venta gratuito y ligero para tienditas de abarrotes en México.
-Un solo programa para Windows (o Linux) que funciona sin internet y guarda
-todo en la misma computadora.
+Un solo programa para Windows (Windows 10 y 11) que funciona sin internet y
+guarda todo en la misma computadora. Linux se usa únicamente para desarrollar.
 
 - **Vender**: lector de códigos de barras, búsqueda sin acentos, productos a granel
   (por kilo o "$20 de jamón"), artículos sin registrar, cobro en efectivo, tarjeta o
@@ -46,24 +46,21 @@ Requisitos: Go 1.26 o superior y la herramienta de Wails v2:
 go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 ```
 
-**Windows** (se puede compilar desde Linux, no necesita nada más):
+**Para la tienda (el único producto oficial): Windows 10 y 11.**
 
 ```sh
 wails build -platform windows/amd64 -trimpath -ldflags "-s -w"
 # resultado: build/bin/tiendita.exe
 ```
 
-En la computadora de la tienda solo se copia `tiendita.exe`. Usa WebView2, que ya
-viene en Windows 10 y 11.
-
-**Linux** (necesita las librerías gráficas):
-
-```sh
-sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev
-wails build -tags webkit2_41
-```
+Se puede compilar desde Linux sin instalar nada más (no usa CGO). En la computadora
+de la tienda solo se copia `tiendita.exe`. Usa WebView2, que ya viene en Windows 10 y 11.
 
 ## Desarrollo
+
+Tiendita **no tiene una versión para Linux**: no se publica ni se recomienda para
+tiendas. Linux solo se usa como sistema de desarrollo para quien programa. Lo que
+se compila en Linux sirve para probar, no para llevarlo a una tienda.
 
 ```sh
 go test ./...                 # pruebas de la lógica (ventas, caja, reportes)
@@ -73,6 +70,13 @@ wails dev -tags webkit2_41    # la app de escritorio con recarga automática (Li
 
 `cmd/devweb` sirve la misma interfaz en un navegador normal, conectada al mismo código
 Go. Sirve para probar sin instalar las librerías gráficas. Es solo para desarrollo.
+
+Para probar la app como ventana de escritorio en Linux (`wails dev`) hacen falta las
+librerías gráficas:
+
+```sh
+sudo apt install libgtk-3-dev libwebkit2gtk-4.1-dev
+```
 
 ## Publicar una versión nueva
 
@@ -109,12 +113,16 @@ cmd/devweb/             servidor de desarrollo para el navegador
 Los datos se guardan en:
 
 - Windows: `%AppData%\Tiendita\tiendita.db`
-- Linux: `~/.config/Tiendita/tiendita.db`
+- Linux (solo desarrollo): `~/.config/Tiendita/tiendita.db`
 
 Se puede usar otra ruta con la variable de entorno `TIENDITA_DB`.
 
-En **Ajustes → Hacer respaldo** se guarda una copia completa. Para restaurarla, cierra
-Tiendita y reemplaza `tiendita.db` por el archivo de respaldo (con el mismo nombre).
+Tiendita guarda un respaldo automático cada día y al cerrar el programa, en la carpeta
+`respaldo` que está junto a `tiendita.db` (conserva los últimos 7). Para guardar una copia
+aparte, en **Ajustes → Guardar copia en USB** se escribe un respaldo donde tú elijas.
+
+Para volver a un respaldo, en **Ajustes → Restaurar respaldo** se elige el archivo y
+Tiendita reemplaza los datos actuales por los de esa copia.
 
 ## Licencia
 

@@ -6,6 +6,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -15,6 +17,30 @@ import (
 	"tiendita/internal/app"
 	"tiendita/internal/store"
 )
+
+// mantenerRespaldo es cuántos respaldos automáticos se conservan antes de
+// borrar los más viejos.
+const mantenerRespaldo = 7
+
+// tiendaHolder guarda la conexión vigente a la base de datos. La app la puede
+// reabrir al restaurar un respaldo, y los respaldos automáticos usan siempre la
+// actual.
+type tiendaHolder struct {
+	mu sync.Mutex
+	s  *store.Store
+}
+
+func (h *tiendaHolder) actual() *store.Store {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return h.s
+}
+
+func (h *tiendaHolder) reemplazar(s *store.Store) {
+	h.mu.Lock()
+	h.s = s
+	h.mu.Unlock()
+}
 
 //go:embed all:frontend/dist
 var pantalla embed.FS
@@ -30,7 +56,13 @@ func main() {
 	}
 	defer tienda.Cerrar()
 
-	a := app.Nueva(tienda, rutaDB, elegirArchivo)
+	dirDatos := filepath.Dir(rutaDB)
+	holder := &tiendaHolder{s: tienda}
+	pararRespaldo := make(chan struct{})
+	go respaldarCadaDia(holder, dirDatos, pararRespaldo)
+
+	a := app.Nueva(tienda, rutaDB, elegirArchivo, elegirAbrirArchivo)
+	app.EnlazarRestaurar(a, holder.reemplazar)
 	var ctxVentana context.Context
 
 	err = wails.Run(&options.App{
@@ -45,6 +77,13 @@ func main() {
 		OnStartup: func(ctx context.Context) {
 			ctxVentana = ctx
 			app.Iniciar(a, ctx)
+		},
+		OnShutdown: func(ctx context.Context) {
+			// Respaldo automático al cerrar, en segundo plano y sin preguntar.
+			close(pararRespaldo)
+			if _, err := holder.actual().RespaldarAutomatico(dirDatos, mantenerRespaldo); err != nil {
+				log.Printf("respaldo al cerrar: %v", err)
+			}
 		},
 		// Si alguien abre el programa dos veces, se muestra la ventana que ya
 		// estaba abierta en lugar de abrir otra sobre la misma base de datos.
@@ -88,4 +127,28 @@ func elegirArchivo(ctx context.Context, sugerido string) (string, error) {
 		DefaultFilename: sugerido,
 		Filters:         []runtime.FileFilter{{DisplayName: "Respaldo de Tiendita (*.db)", Pattern: "*.db"}},
 	})
+}
+
+func elegirAbrirArchivo(ctx context.Context) (string, error) {
+	return runtime.OpenFileDialog(ctx, runtime.OpenDialogOptions{
+		Title:   "Elegir respaldo para restaurar",
+		Filters: []runtime.FileFilter{{DisplayName: "Respaldo de Tiendita (*.db)", Pattern: "*.db"}},
+	})
+}
+
+// respaldarCadaDia guarda una copia automática cada 24 horas, para que una
+// tienda que se queda abierta muchos días también tenga respaldo reciente.
+func respaldarCadaDia(holder *tiendaHolder, dir string, parar <-chan struct{}) {
+	ticker := time.NewTicker(24 * time.Hour)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ticker.C:
+			if _, err := holder.actual().RespaldarAutomatico(dir, mantenerRespaldo); err != nil {
+				log.Printf("respaldo diario: %v", err)
+			}
+		case <-parar:
+			return
+		}
+	}
 }

@@ -43,7 +43,7 @@ func main() {
 		log.Fatal(err)
 	}
 	defer tienda.Cerrar()
-	a := app.Nueva(tienda, *db, nil)
+	a := app.Nueva(tienda, *db, nil, nil)
 	v := reflect.ValueOf(a)
 	errorType := reflect.TypeFor[error]()
 
