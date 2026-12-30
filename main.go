@@ -22,6 +22,10 @@ import (
 // borrar los más viejos.
 const mantenerRespaldo = 7
 
+// version se rellena al compilar con -ldflags "-X main.version=1.0.1".
+// Las versiones oficiales la ponen solas desde la etiqueta de git.
+var version = "dev"
+
 // tiendaHolder guarda la conexión vigente a la base de datos. La app la puede
 // reabrir al restaurar un respaldo, y los respaldos automáticos usan siempre la
 // actual.
@@ -63,6 +67,7 @@ func main() {
 
 	a := app.Nueva(tienda, rutaDB, elegirArchivo, elegirAbrirArchivo)
 	app.EnlazarRestaurar(a, holder.reemplazar)
+	app.FijarVersion(a, version)
 	var ctxVentana context.Context
 
 	err = wails.Run(&options.App{

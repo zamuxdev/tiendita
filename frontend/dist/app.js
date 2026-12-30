@@ -1301,6 +1301,9 @@ async function iniciar() {
   try {
     estado.ajustes = await api.LeerAjustes();
   } catch (e) { fallo(e); }
+  try {
+    $('#acerca-de').textContent = `Tiendita ${await api.Version()}. Gratis, funciona sin internet y tus datos nunca salen de esta computadora.`;
+  } catch { /* si no se puede leer la versión, queda el texto por defecto */ }
   pintarNombreTienda();
   actualizarContadorPoca();
   irA('vender');

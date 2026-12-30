@@ -49,12 +49,15 @@ go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.2
 **Para la tienda (el único producto oficial): Windows 10 y 11.**
 
 ```sh
-wails build -platform windows/amd64 -trimpath -ldflags "-s -w"
+wails build -platform windows/amd64 -trimpath -ldflags "-s -w -X main.version=0.1.0"
 # resultado: build/bin/tiendita.exe
 ```
 
 Se puede compilar desde Linux sin instalar nada más (no usa CGO). En la computadora
 de la tienda solo se copia `tiendita.exe`. Usa WebView2, que ya viene en Windows 10 y 11.
+
+El `-X main.version=...` es el número que aparece en **Ajustes → Acerca de**. Al publicar
+con una etiqueta `v...`, el workflow lo pone solo. Si compilas a mano sin eso, aparece `dev`.
 
 ## Desarrollo
 

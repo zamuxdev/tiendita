@@ -30,10 +30,24 @@ type App struct {
 	elegir      ElegirArchivo
 	elegirAbrir ElegirAbrir
 	alRestaurar func(*store.Store) // avisa a main que la tienda se reabrió
+	version     string
 }
 
 func Nueva(tienda *store.Store, rutaDB string, elegir ElegirArchivo, elegirAbrir ElegirAbrir) *App {
 	return &App{ctx: context.Background(), tienda: tienda, rutaDB: rutaDB, elegir: elegir, elegirAbrir: elegirAbrir}
+}
+
+// FijarVersion le pasa a la app la versión con la que se compiló, para que la
+// interfaz la muestre en "Acerca de". Es una función y no un método para que
+// la interfaz solo pueda leerla, no cambiarla.
+func FijarVersion(a *App, v string) { a.version = v }
+
+// Version regresa la versión del programa ("dev" si se compiló sin etiqueta).
+func (a *App) Version() string {
+	if a.version == "" {
+		return "dev"
+	}
+	return a.version
 }
 
 // EnlazarRestaurar registra a quién avisar cuando Restaurar reabra la base de
